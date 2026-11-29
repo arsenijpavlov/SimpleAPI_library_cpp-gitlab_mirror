@@ -333,7 +333,7 @@ public:
 
     // Comment =========================================================================================================
     Config&         setComment(const Comment& content)              noexcept;                                               API_ALL
-    Config&         setComment(const std::string &content_before, const std::string &content_after) noexcept;               API_ALL
+    Config&         setComment(const std::string &content_before, const std::string &content_after = "") noexcept;          API_ALL
     Config&         setPrefixComment(const std::string& content)    noexcept;                                               API_ALL
     Config&         setSuffixComment(const std::string& content)    noexcept;                                               API_ALL
 
@@ -363,9 +363,9 @@ public:
     Config&         set_comment(const std::string& key, const Comment &content);                                            API_MAP_CONTAINER
 
     Config&         set_comment(const size_t& index, const std::string &content_before,
-                     const std::string &content_after);                                                                     API_CONTAINER
+                     const std::string &content_after = "");                                                                API_CONTAINER
     Config&         set_comment(const std::string& key, const std::string &content_before,
-                     const std::string &content_after);                                                                     API_MAP_CONTAINER
+                     const std::string &content_after = "");                                                                API_MAP_CONTAINER
 
     Config&         set_prefix_comment(const size_t& index, const std::string &content);                                    API_CONTAINER
     Config&         set_prefix_comment(const std::string& key, const std::string &content);                                 API_MAP_CONTAINER
