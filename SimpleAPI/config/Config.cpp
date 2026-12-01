@@ -3644,6 +3644,7 @@ void Config::parseFullJsonDoc(std::string &&content) noexcept
             }
             if(stacker.empty() && ch_current == '}') {
                 // работа с комментарием после элемента
+                comments_after_separator.unset();
                 AppendElementSuffixComment();
 
                 UpdateState(state, ParseStateJson::eJSON_FINISH);
@@ -3822,7 +3823,7 @@ void Config::parseFullJsonDoc(std::string &&content) noexcept
         // работа с комментариями перед элементом
         AppendElementPrefixComment();
 
-        // если остались комментарии в списке, то забрать первый для значения
+        // если остались комментарии в списке, то забрать все суффиксные
         comments_after_separator = comments.size();
         // проверка замыкающего комментария (вторичная)
         AppendElementSuffixComment();
@@ -4083,9 +4084,11 @@ void Config::parseFullJsonArrayDoc(std::string&& content) noexcept {
             }
             if(stacker.empty()
                 && value.empty()
-                && ch_current == ']') {
-//                // работа с комментарием после элемента
-//                AppendElementSuffixComment();
+                && ch_current == ']')
+            {
+                // работа с комментарием после элемента
+                comments_after_separator.unset();
+                AppendElementSuffixComment();
 
                 UpdateState(state, ParseStateJsonArray::eARRAY_FINISH);
                 break;
