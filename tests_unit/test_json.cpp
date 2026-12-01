@@ -1220,19 +1220,19 @@ TEST(JSON, suffix_comments_at_last_element_2) {
     using namespace simpleapi;
     std::string input =
         "{\n"
-        "    \"key\": /* prefix_1 */ \"value\" /* suffix_1\n"
-        "                 suffix_2*/ // suffix_3\n"
+        "    k:v /* suffix_1\n"
+        "           suffix_2*/ // suffix_3\n"
         "    // prefix_2\n" // <-- этот комментарий должен потеряться
-        "    \"key2\" : null\n"
+        "    k2:null\n"
         "}";
     CommentDesign cd;
     cd.with_comments = true;
     Config cfg       = ParseJson(input, cd);
 
-    EXPECT_EQ(cfg["key"].getSuffixComment(), "suffix_1\n"
-                                             "suffix_2\n"
-                                             "suffix_3");
-    EXPECT_EQ(cfg["key2"].getPrefixComment(), "prefix_2");
+    EXPECT_EQ(cfg["k"].getSuffixComment(), "suffix_1\n"
+                                           "suffix_2\n"
+                                           "suffix_3");
+    EXPECT_EQ(cfg["k2"].getPrefixComment(), "prefix_2");
 }
 
 TEST(JSON, null_key_is_correct) {
