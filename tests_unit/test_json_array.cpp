@@ -390,3 +390,41 @@ TEST(ARRAY, parse_element_with_many_comments_2) {
                                              "a5\n"
                                              "a6");
 }
+
+TEST(ARRAY, suffix_comments_at_last_element_1) {
+    using namespace simpleapi;
+    std::string input =
+        "[\n"
+        "    /* prefix_1 */ \"value\" /* suffix_1\n"
+        "                 suffix_2\n"
+        "                 */ // suffix_3\n"
+        "    // prefix_2\n" // <-- этот комментарий должен потеряться
+        "]";
+    CommentDesign cd;
+    cd.with_comments = true;
+    Config cfg = ParseJson(input, cd);
+
+    EXPECT_EQ(cfg[0].getSuffixComment(), "suffix_1\n"
+                                         "suffix_2\n"
+                                         "suffix_3");
+}
+
+TEST(ARRAY, suffix_comments_at_last_element_2) {
+    using namespace simpleapi;
+    std::string input =
+        "[\n"
+        "    /* prefix_1 */ \"value\" /* suffix_1\n"
+        "                 suffix_2\n"
+        "                 */ // suffix_3\n"
+        "    // prefix_2\n" // <-- этот комментарий должен потеряться
+        "    null\n"
+        "]";
+    CommentDesign cd;
+    cd.with_comments = true;
+    Config cfg = ParseJson(input, cd);
+
+    EXPECT_EQ(cfg[0].getSuffixComment(), "suffix_1\n"
+                                         "suffix_2\n"
+                                         "suffix_3");
+    EXPECT_EQ(cfg[1].getPrefixComment(), "prefix_2");
+}

@@ -1193,9 +1193,46 @@ TEST(JSON, another_comments_test) {
         "}\n";
     CommentDesign cd;
     cd.with_comments = true;
-    Config cfg = ParseJson(input, cd);
+    Config cfg       = ParseJson(input, cd);
 
     EXPECT_EQ(cfg.get_prefix_comment("bool"), cfg.get_suffix_comment("bool"));
+}
+
+TEST(JSON, suffix_comments_at_last_element_1) {
+    using namespace simpleapi;
+    std::string input =
+        "{\n"
+        "    \"key\": /* prefix_1 */ \"value\" /* suffix_1\n"
+        "                 suffix_2\n"
+        "                 */ // suffix_3\n"
+        "    // prefix_2\n" // <-- этот комментарий должен потеряться
+        "}";
+    CommentDesign cd;
+    cd.with_comments = true;
+    Config cfg       = ParseJson(input, cd);
+
+    EXPECT_EQ(cfg["key"].getSuffixComment(), "suffix_1\n"
+                                             "suffix_2\n"
+                                             "suffix_3");
+}
+
+TEST(JSON, suffix_comments_at_last_element_2) {
+    using namespace simpleapi;
+    std::string input =
+        "{\n"
+        "    \"key\": /* prefix_1 */ \"value\" /* suffix_1\n"
+        "                 suffix_2*/ // suffix_3\n"
+        "    // prefix_2\n" // <-- этот комментарий должен потеряться
+        "    \"key2\" : null\n"
+        "}";
+    CommentDesign cd;
+    cd.with_comments = true;
+    Config cfg       = ParseJson(input, cd);
+
+    EXPECT_EQ(cfg["key"].getSuffixComment(), "suffix_1\n"
+                                             "suffix_2\n"
+                                             "suffix_3");
+    EXPECT_EQ(cfg["key2"].getPrefixComment(), "prefix_2");
 }
 
 TEST(JSON, null_key_is_correct) {
@@ -1216,42 +1253,3 @@ TEST(JSON, parse_error_dont_remove_already_read_values) {
     EXPECT_TRUE(cfg.error());
     EXPECT_FALSE(cfg.getError().empty());
 }
-
-// TODO: лишний суффикс при чтении
-//  /* всё это */
-//  // является одним большим
-//  /* многострочным префиксным комментарием
-//     корневого элемента документа
-//  */
-//  {
-//      // два однострочных
-//      // комментария вложенного элемента с ключом "key"
-//      "key": /* ещё часть префиксного комментария "key" */ "value" /* многострочный комментарий
-//                   описанный после значения
-//                   представлен одним сплошным вхождением
-//                   до переноса строки после описания значения
-//                   */ // перенос строки учитывается только вне комментария
-//      // ЭТО НЕ ДОЛЖНО СЧИТЫВАТЬСЯ!!!!!
-//  } // суффиксные комментарии главного элемента
-//      // будут сохранены все
-//      /* независимо от их количества и остальных условий */
-
-// TODO: тоже отрабатывает неправильно!
-// /* всё это */
-// // является одним большим
-// /* многострочным префиксным комментарием
-//    корневого элемента документа
-// */
-// {
-//     // два однострочных
-//     // комментария вложенного элемента с ключом "key"
-//     "key": /* ещё часть префиксного комментария "key" */ "value" /* многострочный комментарий
-//                  описанный после значения
-//                  представлен одним сплошным вхождением
-//                  до переноса строки после описания значения
-//                  */ // перенос строки учитывается только вне комментария
-//     // это префиксный комментарий следующего вложенного элемента
-//     "key_next": null
-// } // суффиксные комментарии главного элемента
-// // будут сохранены все
-// /* независимо от их количества и остальных условий */
