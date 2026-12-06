@@ -36,13 +36,16 @@ size_t ParserSymbolCounter::getLastIterator() const noexcept
     return m_last_iterator;
 }
 
-void ParserSymbolCounter::checkLogicLine(const size_t current_iterator, const char current_ch) noexcept
+bool ParserSymbolCounter::checkLogicLine(const size_t current_iterator, const char current_ch) noexcept
 {
     // проверяем, что последний перенос соответствует логической части, а не части комментария
     if(current_ch == '\n' && current_iterator == m_last_iterator)
     {
         m_logic_line_counter++;
+        return true;
     }
+
+    return false;
 }
 
 size_t ParserSymbolCounter::getLastLogicLineCounter() const noexcept
