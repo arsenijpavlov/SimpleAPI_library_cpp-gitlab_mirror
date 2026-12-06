@@ -33,6 +33,8 @@ template <typename T>
 static Config Saver(const T& input_value, const std::string prefix_comment, const std::string suffix_comment,
                     typename std::enable_if<meta::is_config_struct<T>::value>::type* = 0)
 {
+    (void)prefix_comment;  // hide warning
+    (void)suffix_comment;  // hide warning
     return input_value.saveConfig();
 }
 // если T не имеет метода saveConfig()
@@ -40,6 +42,8 @@ template <typename T>
 static Config Saver(const T& input_value, const std::string prefix_comment, const std::string suffix_comment,
                    typename std::enable_if<!meta::is_config_struct<T>::value>::type* = 0)
 {
+    (void)prefix_comment;  // hide warning
+    (void)suffix_comment;  // hide warning
     return Config(input_value);
 }
 

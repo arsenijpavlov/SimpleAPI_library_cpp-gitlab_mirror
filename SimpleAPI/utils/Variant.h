@@ -220,11 +220,11 @@ class Variant {
                 using OtherType   = typename meta::type_at_index<OtherIndex, OtherTypes...>::type;
                 using TargetIndex = typename meta::index_of_type<OtherType, Types...>;
 
-                using TargetType = std::conditional<
+                using TargetType = typename std::conditional<
                     TargetIndex::is_found,
                     typename meta::type_at_index<(TargetIndex::is_found ? TargetIndex::value : 0), Types...>::type,
                     std::nullptr_t // заглушка
-                    >;
+                    >::type;
 
                 using TempOtherType = decltype(other.template get<OtherType>());
 
@@ -333,7 +333,7 @@ public:
         if(this != &other)
         {
             m_current_type_index = other.m_current_type_index;
-            UniversalAssigner<true, 0>::assign(m_current_type_index, other, *this);
+            UniversalAssigner<true, 0>::create(m_current_type_index, other, *this);
         }
     }
 
@@ -342,7 +342,7 @@ public:
         if(this != &other)
         {
             m_current_type_index = other.m_current_type_index;
-            UniversalAssigner<true, 0>::assign(m_current_type_index, std::move(other), *this);
+            UniversalAssigner<true, 0>::create(m_current_type_index, std::move(other), *this);
 
             // уничтожаем индекс, чтобы Destroyer не делал лишних действий
             other.m_current_type_index = -1;
