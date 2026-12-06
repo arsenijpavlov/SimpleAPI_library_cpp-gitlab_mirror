@@ -3607,6 +3607,7 @@ void Config::parseFullJsonDoc(std::string &&content) noexcept
             continue;
         //=================================================== поиск комментариев
 
+        // FIXME: вот здесь для теста TEST(JSON, another_comments_test) нужно иначе сбрасывать флаги
         counter.checkLogicLine(i, ch_current); // счётчик учитывает только честный конфиг
         // сюда должны зайти один раз до применения суффиксных комметариев
         if(need_count_comments && value_read_at_line == counter.getLastLogicLineCounter())
