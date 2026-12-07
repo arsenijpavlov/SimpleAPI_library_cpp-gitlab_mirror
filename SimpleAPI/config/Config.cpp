@@ -3607,18 +3607,26 @@ void Config::parseFullJsonDoc(std::string &&content) noexcept
             continue;
         //=================================================== поиск комментариев
 
-        // FIXME: вот здесь для теста TEST(JSON, another_comments_test) нужно иначе сбрасывать флаги
-        counter.checkLogicLine(i, ch_current); // счётчик учитывает только честный конфиг
-        // сюда должны зайти один раз до применения суффиксных комметариев
-        if(need_count_comments && value_read_at_line == counter.getLastLogicLineCounter())
+        // счётчик учитывает только честный конфиг
+        if(counter.checkLogicLine(i, ch_current))
         {
-            if(comments_before_separator && comments_before_separator.value() != 0) {
-                // предполагаем, что comments_before_separator всегда <= comments.size()
-                comments_after_separator = (comments.size() - comments_before_separator.value() > 0) ? 1 : 0;
-            } else {
-                comments_after_separator = comments.empty() ? 0 : 1;
+            // сюда должны зайти один раз до применения суффиксных комметариев
+            if(/*need_count_comments &&*/ value_read_at_line == counter.getLastLogicLineCounter())
+            {
+                if(comments_before_separator && comments_before_separator.value() != 0) {
+                    // предполагаем, что comments_before_separator всегда <= comments.size()
+                    comments_after_separator = (comments.size() - comments_before_separator.value() > 0) ? 1 : 0;
+                } else {
+                    comments_after_separator = comments.empty() ? 0 : 1;
+                }
+//                need_count_comments = false;
             }
-            need_count_comments = false;
+            else if(need_count_comments && !isEmpty() && get_back().getSuffixComment().empty())
+            {
+                comments_after_separator = comments.size();
+                need_count_comments      = false;
+                AppendElementSuffixComment();
+            }
         }
 
         switch (state) {
