@@ -94,6 +94,18 @@ public:
         is_in_container{false}
     {}
 
+    CommentDesign(bool enable_with_comments) noexcept :
+        opt_multiline_border(0),
+        opt_multiline_border_at_content_line(false),
+        opt_multiline_column_size(0),
+        temp_type(CommentType::eNotComment),
+        temp_schema{},
+        oneline_comment_variants{},
+        multiline_comment_variants{},
+        with_comments{enable_with_comments},
+        is_in_container{false}
+    {}
+
 private:
     void copy_from(const CommentDesign& other) noexcept {
         if(this != &other) {
