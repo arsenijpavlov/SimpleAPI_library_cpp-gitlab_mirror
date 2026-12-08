@@ -3611,7 +3611,15 @@ void Config::parseFullJsonDoc(std::string &&content) noexcept
         if(counter.checkLogicLine(i, ch_current))
         {
             // сюда должны зайти один раз до применения суффиксных комметариев
-            if(/*need_count_comments &&*/ value_read_at_line == counter.getLastLogicLineCounter())
+            if(need_count_comments && !isEmpty() && get_back().getSuffixComment().empty())
+            {
+                comments_after_separator = comments.size();
+                comments_before_separator.unset();
+                need_count_comments      = false;
+                AppendElementSuffixComment();
+            }
+        } else {
+            if(value_read_at_line == counter.getLastLogicLineCounter())
             {
                 if(comments_before_separator && comments_before_separator.value() != 0) {
                     // предполагаем, что comments_before_separator всегда <= comments.size()
@@ -3619,13 +3627,6 @@ void Config::parseFullJsonDoc(std::string &&content) noexcept
                 } else {
                     comments_after_separator = comments.empty() ? 0 : 1;
                 }
-//                need_count_comments = false;
-            }
-            else if(need_count_comments && !isEmpty() && get_back().getSuffixComment().empty())
-            {
-                comments_after_separator = comments.size();
-                need_count_comments      = false;
-                AppendElementSuffixComment();
             }
         }
 
