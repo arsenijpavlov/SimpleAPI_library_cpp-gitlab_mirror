@@ -24,7 +24,6 @@ struct ConfigTypeTraits<T, typename std::enable_if<meta::is_container_as_array<T
         // std::cout << "[debug] load container(as array) key=\"" << key << "\"" << std::endl;
 
         using Type = typename T::value_type;
-        size_t array_size = std::tuple_size<T>::value;
 
         if(config.isMapContainer() && config.containsKey(key)) {
             const Config& ck = config[key];
@@ -58,7 +57,6 @@ struct ConfigTypeTraits<T, typename std::enable_if<meta::is_container_as_array<T
         // std::cout << "[debug] load container(as array) key=\"" << key << "\"" << std::endl;
 
         using Type = typename T::value_type;
-        size_t array_size = std::tuple_size<Type>::value;
 
         if(config.isMapContainer() && config.containsKey(key)) {
             const Config& ck = config[key];
