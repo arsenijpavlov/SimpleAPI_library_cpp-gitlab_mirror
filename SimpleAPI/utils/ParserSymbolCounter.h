@@ -38,7 +38,8 @@ public:
     size_t getLastIterator()                                                    const noexcept;
 
     // нужно вызывать строго после .check() для синхронизации m_last_iterator
-    void checkLogicLine(const size_t current_iterator, const char current_ch)   noexcept;
+    // вернёт true, если номер логической строки изменился
+    bool checkLogicLine(const size_t current_iterator, const char current_ch)   noexcept;
     size_t getLastLogicLineCounter()                                            const noexcept;
 
     //для отладки

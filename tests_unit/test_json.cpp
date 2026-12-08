@@ -1174,6 +1174,8 @@ TEST(JSON, parser_of_comments_oneline_view_2) {
                                              "prefix_5\n"
                                              "prefix_6");
     EXPECT_EQ(cfg.get_suffix_comment("key"), "suffix");
+    EXPECT_EQ(cfg.get_prefix_comment("key2"), "prefix_ignore_1\n"
+                                              "prefix_ignore_2");
 }
 
 TEST(JSON, another_comments_test) {
@@ -1181,15 +1183,15 @@ TEST(JSON, another_comments_test) {
 
     std::string input =
         "{\n"
-        "	/*######################\n"
-        "	# bool some            #\n"
-        "	# words...             #\n"
-        "	######################*/\n"
-        "	\"bool\": true, /*###########\n"
-        "	              # bool some #\n"
-        "	              # words...  #\n"
-        "	              ###########*/\n"
-        "	\"null\": null\n"
+        "/*######################\n"
+        "# bool some            #\n"
+        "# words...             #\n"
+        "######################*/\n"
+        "\"bool\": true, /*###########\n"
+        "              # bool some #\n"
+        "              # words...  #\n"
+        "              ###########*/\n"
+        "\"null\": null\n"
         "}\n";
     CommentDesign cd;
     cd.with_comments = true;

@@ -3434,9 +3434,10 @@ void Config::parseFullJsonDoc(std::string &&content) noexcept
     ParserSymbolCounter counter;
     ParserSymbolCounter start_value_counter; //для счётчика внутри значения
 
-    std::string current_comment           = ""; // текущее значение при парсинге
-    VString comments;                           // обработанные комментарии
-    ssize_t value_read_at_line            = -1;
+    std::string current_comment = ""; // текущее значение при парсинге
+    VString comments;                 // обработанные комментарии
+    ssize_t value_read_at_line  = -1;
+    bool need_count_comments    = false; // подсчёт комментариев срабатывает только ПОСЛЕ чтения значения
     // опциональный счётчик для комментариев между значением и разделителем
     Optional<size_t> comments_before_separator = 0;
     // опциональный счётчик для комментариев между разделителем и новым ключом
@@ -3606,16 +3607,28 @@ void Config::parseFullJsonDoc(std::string &&content) noexcept
             continue;
         //=================================================== поиск комментариев
 
-        if(value_read_at_line == counter.getLastLogicLineCounter())
+        // счётчик учитывает только честный конфиг
+        if(counter.checkLogicLine(i, ch_current))
         {
-            if(comments_before_separator && comments_before_separator.value() != 0) {
-                // предполагаем, что comments_before_separator всегда <= comments.size()
-                comments_after_separator = (comments.size() - comments_before_separator.value() > 0) ? 1 : 0;
-            } else {
-                comments_after_separator = comments.empty() ? 0 : 1;
+            // сюда должны зайти один раз до применения суффиксных комметариев
+            if(need_count_comments && !isEmpty() && get_back().getSuffixComment().empty())
+            {
+                comments_after_separator = comments.size();
+                comments_before_separator.unset();
+                need_count_comments      = false;
+                AppendElementSuffixComment();
+            }
+        } else {
+            if(value_read_at_line == counter.getLastLogicLineCounter())
+            {
+                if(comments_before_separator && comments_before_separator.value() != 0) {
+                    // предполагаем, что comments_before_separator всегда <= comments.size()
+                    comments_after_separator = (comments.size() - comments_before_separator.value() > 0) ? 1 : 0;
+                } else {
+                    comments_after_separator = comments.empty() ? 0 : 1;
+                }
             }
         }
-        counter.checkLogicLine(i, ch_current); // счётчик учитывает только честный конфиг
 
         switch (state) {
         case ParseStateJson::eJSON_START: {
@@ -3761,6 +3774,7 @@ void Config::parseFullJsonDoc(std::string &&content) noexcept
                 // работа с комментариями перед элементом
                 AppendElementPrefixComment();
 
+                need_count_comments = true;
                 UpdateState(state, ParseStateJson::eJSON_SEPARATOR);
             }
             break;
@@ -3906,6 +3920,7 @@ void Config::parseFullJsonArrayDoc(std::string&& content) noexcept {
     std::string current_comment = ""; // текущее значение при парсинге
     VString comments;                 // обработанные комментарии
     ssize_t value_read_at_line  = -1;
+    bool need_count_comments    = false; // подсчёт комментариев срабатывает только ПОСЛЕ чтения значения
     // опциональный счётчик для комментариев между значением и разделителем
     Optional<size_t> comments_before_separator = 0;
     // опциональный счётчик для комментариев между разделителем и новым ключом
@@ -4045,16 +4060,28 @@ void Config::parseFullJsonArrayDoc(std::string&& content) noexcept {
             continue;
         //=================================================== поиск комментариев
 
-        if(value_read_at_line == counter.getLastLogicLineCounter())
+        // счётчик учитывает только честный конфиг
+        if(counter.checkLogicLine(i, ch_current))
         {
-            if(comments_before_separator && comments_before_separator.value() != 0) {
-                // предполагаем, что comments_before_separator всегда <= comments.size()
-                comments_after_separator = (comments.size() - comments_before_separator.value() > 0) ? 1 : 0;
-            } else {
-                comments_after_separator = comments.empty() ? 0 : 1;
+            // сюда должны зайти один раз до применения суффиксных комметариев
+            if(need_count_comments && !isEmpty() && get_back().getSuffixComment().empty())
+            {
+                comments_after_separator = comments.size();
+                comments_before_separator.unset();
+                need_count_comments      = false;
+                AppendElementSuffixComment();
+            }
+        } else {
+            if(value_read_at_line == counter.getLastLogicLineCounter())
+            {
+                if(comments_before_separator && comments_before_separator.value() != 0) {
+                    // предполагаем, что comments_before_separator всегда <= comments.size()
+                    comments_after_separator = (comments.size() - comments_before_separator.value() > 0) ? 1 : 0;
+                } else {
+                    comments_after_separator = comments.empty() ? 0 : 1;
+                }
             }
         }
-        counter.checkLogicLine(i, ch_current); // счётчик учитывает только честный конфиг
 
         switch(state) {
         case ParseStateJsonArray::eARRAY_START: {
@@ -4165,6 +4192,7 @@ void Config::parseFullJsonArrayDoc(std::string&& content) noexcept {
 
                 // работа с комментариями перед элементом
                 AppendElementPrefixComment();
+                need_count_comments = true;
 
                 UpdateState(state, ParseStateJsonArray::eARRAY_SEPARATOR);
             }
