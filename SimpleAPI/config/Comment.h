@@ -39,7 +39,7 @@ enum class CommentType : uint8_t {
 std::string ToString(const CommentType& type);
 //#define DEFAULT_COMMENT_COLUMN_SIZE 50
 
-/* TODO: может имеет смысл сделать класс CommentDesign частью структуры WriterStile?
+/* TODO: может имеет смысл сделать класс CommentDesign частью структуры WriterStyle?
  *  в таком случае, придётся все такого рода обобщённые конфиги сделать через указатели для экономии места?
  */
 

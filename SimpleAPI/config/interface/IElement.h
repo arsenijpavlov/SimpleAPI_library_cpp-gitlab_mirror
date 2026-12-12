@@ -26,12 +26,12 @@ using shared_VElement       = std::vector<std::shared_ptr<Config>>;
 
 // TODO: нужна документация
 // при попытке записи Config в строку/файл - структура продублируется для всех дочерних контейнеров
-struct WriterStile {
+struct WriterStyle {
     // отвечает за выравнивание знаков '=' при записи конфига в строкиу/файл (INI, YAML(?))
     // -1 -> сбросить ограничение; "Я САМЫЙ УМНЫЙ" (с)
     int max_key_length;
 
-    WriterStile() : max_key_length(20) {}
+    WriterStyle() : max_key_length(20) {}
 };
 
 namespace tools {
@@ -39,7 +39,7 @@ namespace tools {
 //базовый класс, в идеале используется только для ссылки на производный
 class IElement : public IComment, public IErrorField {
 public:
-    WriterStile m_writer_stile;
+    WriterStyle m_writer_style;
 
 protected:
     ValueType m_type;

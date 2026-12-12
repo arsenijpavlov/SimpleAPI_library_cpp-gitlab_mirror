@@ -979,8 +979,8 @@ std::string ElementJson::toIniString(const CommentDesign &design, const int8_t c
                     // вычисляем максимум
                     if(max_key_length < current_full_key.size() - XXX_size)
                     {
-                        if(m_writer_stile.max_key_length == -1
-                            || (current_full_key.size() - XXX_size) <= m_writer_stile.max_key_length)
+                        if(m_writer_style.max_key_length == -1
+                            || (current_full_key.size() - XXX_size) <= m_writer_style.max_key_length)
                         {
                             max_key_length = current_full_key.size() - XXX_size;
                         }
@@ -1032,10 +1032,10 @@ std::string ElementJson::toIniString(const CommentDesign &design, const int8_t c
         }
     }
     // проверка ограничений
-    if(m_writer_stile.max_key_length != -1
-        && m_writer_stile.max_key_length < max_length)
+    if(m_writer_style.max_key_length != -1
+        && m_writer_style.max_key_length < max_length)
     {
-        max_length = m_writer_stile.max_key_length;
+        max_length = m_writer_style.max_key_length;
     }
 
     for(const auto& cfg : m_values) {
@@ -1062,16 +1062,16 @@ std::string ElementJson::toIniString(const CommentDesign &design, const int8_t c
                 }
             }
             // проверка ограничений
-            if(m_writer_stile.max_key_length != -1
-                && m_writer_stile.max_key_length < max_length_inner)
+            if(m_writer_style.max_key_length != -1
+                && m_writer_style.max_key_length < max_length_inner)
             {
-                max_length_inner = m_writer_stile.max_key_length;
+                max_length_inner = m_writer_style.max_key_length;
             }
 
             for(const auto& cfg_inner : cfg.second->getNamedRange()) {
                 if(cfg_inner.second->isContainer()) {
                     // передаём параметр во внутренние структуры
-                    cfg_inner.second->writerStile() = m_writer_stile;
+                    cfg_inner.second->writerStile() = m_writer_style;
 
                     if(IsArrayWithPrimitives(*cfg_inner.second))
                     {
@@ -1119,7 +1119,7 @@ std::string ElementJson::toIniString(const CommentDesign &design, const int8_t c
                 ret += "\n";
             } else {
                 // передаём параметр во внутренние структуры
-                cfg.second->writerStile() = m_writer_stile;
+                cfg.second->writerStile() = m_writer_style;
 
                 //комментарии элемента cfg будут обработаны в рекурсивной функции
                 //нужно собрать все элементы массива и упаковать в общее имя с переходом между уровнями

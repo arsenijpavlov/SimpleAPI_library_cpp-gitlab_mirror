@@ -62,7 +62,7 @@ int main()
                   << logs::to_color_string({logs::COLOR::eGREEN_BG, logs::COLOR::eWHITE_FG},
                                            "recv json: " + jm.toString())
                   << std::endl;
-    }
+    };
     
     // создание callback-функции на входящий пакет в виде байтов
     auto RecvData = [](PacketMessage pm) -> void {
@@ -83,7 +83,7 @@ int main()
     SocketThread st;
 
     // добавление к потоку нового UDP-сокета    
-    st.addSocket(eUDP, server, settings);
+    st.addSocket(eUDP, local_server, settings);
     
     // запуск добавленного потока
     st.startThread();
@@ -101,8 +101,8 @@ int main()
             break;
         }
 
-        if(isNeedSend)
-            st.send(server, remote_ip_port, json_message);
+        if(isNeedSend) {
+            st.send(local_server, remote_ip_port, json_message);
             isNeedSend = false;
         }
     

@@ -592,8 +592,8 @@ std::string ElementArray::toIniString(const CommentDesign &design, const int8_t 
                     // вычисляем максимум
                     if(max_key_length < current_full_key.size() - XXX_size)
                     {
-                        if(m_writer_stile.max_key_length == -1
-                            || (current_full_key.size() - XXX_size) <= m_writer_stile.max_key_length)
+                        if(m_writer_style.max_key_length == -1
+                            || (current_full_key.size() - XXX_size) <= m_writer_style.max_key_length)
                         {
                             max_key_length = current_full_key.size() - XXX_size;
                         }
@@ -664,10 +664,10 @@ std::string ElementArray::toIniString(const CommentDesign &design, const int8_t 
             }
 
             // проверка ограничений
-            if(m_writer_stile.max_key_length != -1
-                && m_writer_stile.max_key_length < max_length_inner)
+            if(m_writer_style.max_key_length != -1
+                && m_writer_style.max_key_length < max_length_inner)
             {
-                max_length_inner = m_writer_stile.max_key_length;
+                max_length_inner = m_writer_style.max_key_length;
             }
 
             for(const auto& cfg_inner : cfg->getNamedRange()) {

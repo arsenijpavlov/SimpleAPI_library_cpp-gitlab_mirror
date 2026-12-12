@@ -10,7 +10,7 @@ Config позволяет многое, но упускает иногда гл�
 
 В связи с этим появилась концепция, что программист-пользователь библиотеки может через макросы описать 
 необходимые ему типы и названия полей структуры, а библиотека берёт на себя её заполнение и валидацию 
-средствами класса Config и паттерн X-macro.
+средствами класса Config и паттерна XY-macro (X-macro с добавлением логики полей Y для другого их поведения).
 
 На данный момент эта технология поддерживает:
 - одиночные примитивы (строки, числа, bool, char)
@@ -44,7 +44,7 @@ Config позволяет многое, но упускает иногда гл�
     - запишет в файл конфига две переменные: `<key>` и `<key>_optional`
 - "широкие" строки std::wstring использовать разрешено, но строго для формата UTF-8 (требование SimpleAPI Config)
 - вариативный тип `simpleapi::Variant<T...>` (аналог `std::variant<T...>` из C++17)
-    - комментарии и валидаторы данного типа применятся ко всем типам одианаково <T...> (нельзя задать уникальные правила)
+    - комментарии и валидаторы данного типа применятся ко всем типам одинаково <T...> (нельзя задать уникальные правила)
 
 ## Макросы описания
 ### X-Macro
@@ -131,7 +131,7 @@ SAPI_REGISTER_ENUM(MyEnum2, MY_ENUM_FIELDS, uint8_t)
 #define MY_STRUCT_FIELDS(X, Y)                                           \
     X(int,              int_value, 0)                                    \
     X(std::string,      str_value, "bla-bla-bla",                        \
-        [](const std::string& s) -> bool { return s.size() > 10; }       \
+        [](const std::string& s) -> bool { return s.size() > 10; } )     \
     X(std::vector<int>, int_vec,   {}, nullptr, "is vector of integers") \
     Y(char,             ch,        'a')
 
@@ -150,8 +150,9 @@ SAPI_REGISTER_CONFIG(MyStaticConfig2, MY_STRUCT2_FIELDS)
 Для примера берём структуру из предыдущего кода:
 ```c++
 MyStaticConfig2 static_config;
+Config cfg = ReadFileJson("./my_cfg.json");
 
-if(!static_config.loadConfig())
+if(!static_config.loadConfig(cfg))
 {
     std::cerr << "Error: incorrect config!" << std::endl;
 }
@@ -168,16 +169,16 @@ if(!static_config.loadConfig())
 std::string my_global_string;
 
 // объявляем Static Config структуру
-#define FIELDS(X, Y)                                                       \
-    X(std::vector<int>, vec, std::vector<int>,                          \
-        [](const std::vector<int>& v) -> bool {                         \
-            bool b = v.size() >= 10;                                    \
-            if(b) {                                                     \
-                return true; /*успех валидации*/                        \
-            }                                                           \
-            /* заполняем строку ошибки */                               \
-            my_global_string = "В поле \"vec\" слишком мало элементов!" \
-            return false; /* выходим с ошибкой валидации */             \
+#define FIELDS(X, Y)                                                     \
+    X(std::vector<int>, vec, std::vector<int>{},                         \
+        [](const std::vector<int>& v) -> bool {                          \
+            bool b = v.size() >= 10;                                     \
+            if(b) {                                                      \
+                return true; /*успех валидации*/                         \
+            }                                                            \
+            /* заполняем строку ошибки */                                \
+            my_global_string = "В поле \"vec\" слишком мало элементов!"; \
+            return false; /* выходим с ошибкой валидации */              \
         } )
 
 SAPI_REGISTER_CONFIG(MyStruct, FIELDS)
@@ -185,7 +186,7 @@ SAPI_REGISTER_CONFIG(MyStruct, FIELDS)
 int main() {
     using namespace simpleapi;
     // считываем конфигурацию
-    Config cfg = ReadIniFile("path/to/my/conf.ini");
+    Config cfg = ReadFileIni("path/to/my/conf.ini");
     
     // заполняем статическую структуру на основе динамической
     MyStruct ms;
@@ -220,7 +221,7 @@ MyVariant var;
                      , [](std::nullptr_t)         -> bool { return true; }  \
         );                                                                  \
     })
-SAPI_REGISTER_CONFIG(MyConfig, FIELDS1)
+SAPI_REGISTER_CONFIG(MyConfig, FIELDS)
     
 // лямбда с именем поля
 #define FIELDS_2(X, Y) \
@@ -241,7 +242,7 @@ int main() {
     MyConfig mcfg;
     Config cfg;
 
-    auto run = [&](std::string&& input) {
+    auto run_1 = [&](std::string&& input) {
         cfg.parseJson(input);
         mcfg.loadConfig(cfg);
         Visit(mcfg.variant
@@ -251,14 +252,14 @@ int main() {
             );
     };
 
-    run("{variant:\"asd\"}");
-    run("{variant:100}");
-    run("{variant:null}");
+    run_1("{variant:\"asd\"}");
+    run_1("{variant:100}");
+    run_1("{variant:null}");
 
     //------------------------
     MyConfig_2 mcfg_2;
 
-    auto run = [&](std::string&& input) {
+    auto run_2 = [&](std::string&& input) {
         cfg.parseJson(input);
         mcfg_2.loadConfig(cfg);
         Visit(mcfg_2.variant
@@ -268,9 +269,9 @@ int main() {
             );
     };
 
-    run("{variant:\"asd\"}");
-    run("{variant:100}");
-    run("{variant:null}");    
+    run_2("{variant:\"asd\"}");
+    run_2("{variant:100}");
+    run_2("{variant:null}");    
 
     return 0;
 }
