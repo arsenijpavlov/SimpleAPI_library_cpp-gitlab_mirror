@@ -4,10 +4,11 @@
 
 <instance-profile id="SimpleAPI_docs_RU"
                  name="SimpleAPI docs RU"
-                 start-page="001-Introduction.md">
+                 start-page="001-0-Introduction.md">
 
 	<!-- SCRIPT BEGIN -->
-	<toc-element topic="001-Introduction.md"/>
+	<toc-element topic="001-0-Introduction.md"/>
+	<toc-element topic="001-1-Key-provisions.md"/>
 	<toc-element topic="002-Dependencies.md"/>
 	<toc-element topic="003-1-Integration-with-CMake.md"/>
 	<toc-element topic="003-2-Integration-with-QMake.md"/>
