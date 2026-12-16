@@ -39,8 +39,10 @@ struct ConfigTypeTraits<T, typename std::enable_if<!meta::is_config_struct<T>::v
         // std::cout << "[debug] load simple key=\"" << key << "\"" << std::endl;
 
         if(config.isMapContainer() && config.containsKey(key)) {
-            if(!config.is_can_get<T>(key))
+            if(!config.is_can_get<T>(key)) {
+                static_config_error_str = "incorrect type for [" + key + "]\n";
                 return false;
+            }
 
             field = config.get<T>(key);
         }
@@ -56,8 +58,12 @@ struct ConfigTypeTraits<T, typename std::enable_if<!meta::is_config_struct<T>::v
         // std::cout << "[debug] load simple key=\"" << key << "\"" << std::endl;
 
         if(config.isMapContainer() && config.containsKey(key)) {
-            T temp_value = config.get<T>(key);
+            if(!config.is_can_get<T>(key)) {
+                static_config_error_str = "incorrect type for [" + key + "]\n";
+                return false;
+            }
 
+            T temp_value = config.get<T>(key);
             if(!ExecuteValidator(lambda, temp_value, key)) {
                 static_config_error_str = "validate for [" + key + "] failed\n";
                 return false;

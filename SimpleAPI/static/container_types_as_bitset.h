@@ -27,8 +27,10 @@ struct ConfigTypeTraits<T, typename std::enable_if<meta::is_container_as_bitset<
             for(size_t i = 0; i < field.size(); i++) {
                 if(ck.size() > i)
                 {
-                    if(!ck.is_can_get<bool>(i))
+                    if(!ck.is_can_get<bool>(i)) {
+                        static_config_error_str = "incorrect type for [" + key + "]\n";
                         return false; // любая ошибка чтения выводит из функции
+                    }
                     field[i] = ck.get<bool>(i);
                 } else {
                     // массив меньше, заполняем дефолтом для этого типа
@@ -52,8 +54,10 @@ struct ConfigTypeTraits<T, typename std::enable_if<meta::is_container_as_bitset<
             for(size_t i = 0; i < field.size(); i++) {
                 if(ck.size() > i)
                 {
-                    if(!ck.is_can_get<bool>(i))
+                    if(!ck.is_can_get<bool>(i)) {
+                        static_config_error_str = "incorrect type for [" + key + "]\n";
                         return false; // любая ошибка чтения выводит из функции
+                    }
                     temp_value[i] = ck.get<bool>(i);
                 } else {
                     // массив меньше, заполняем дефолтом для этого типа

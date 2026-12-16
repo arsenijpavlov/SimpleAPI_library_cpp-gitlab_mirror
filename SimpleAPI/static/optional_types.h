@@ -32,8 +32,11 @@ struct ConfigTypeTraits<T, typename std::enable_if<meta::is_optional<T>::value>:
 
         // считываем параметр опциональности
         if(config.isMapContainer() && config.containsKey(temp_key)) {
-            if(!config.is_can_get<bool>(temp_key))
+            if(!config.is_can_get<bool>(temp_key)){
+                static_config_error_str = "incorrect type for [" + temp_key + "]\n";
                 return false;
+            }
+
             if(config.get<bool>(temp_key)) {
                 // считываем опциональный параметр
                 if(config.containsKey(key)) {
@@ -65,8 +68,11 @@ struct ConfigTypeTraits<T, typename std::enable_if<meta::is_optional<T>::value>:
 
         // считываем параметр опциональности
         if(config.isMapContainer() && config.containsKey(temp_key)) {
-            if(!config.is_can_get<bool>(temp_key))
+            if(!config.is_can_get<bool>(temp_key)) {
+                static_config_error_str = "incorrect type for [" + temp_key + "]\n";
                 return false;
+            }
+
             if(config.get<bool>(temp_key)) {
                 // считываем опциональный параметр
                 if(config.containsKey(key)) {

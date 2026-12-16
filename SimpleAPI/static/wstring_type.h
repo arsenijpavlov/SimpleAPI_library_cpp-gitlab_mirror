@@ -6,6 +6,7 @@
 #include "../meta/lambda_executers.h"
 #include <type_traits>
 #include "../config/Config.h"
+#include "../utils/string_utils.h"
 
 
 namespace simpleapi {
@@ -20,8 +21,11 @@ struct ConfigTypeTraits<T, typename std::enable_if<std::is_same<T, std::wstring>
         // std::cout << "[debug] load wstring(utf-8) key=\"" << key << "\"" << std::endl;
 
         if(config.isMapContainer() && config.containsKey(key)) {
-            if(!config.is_can_get<std::string>(key))
+            if(!config.is_can_get<std::string>(key)) {
+                static_config_error_str = "incorrect type for [" + key + "]\n";
                 return false;
+            }
+
             field = utils::StrUtf8ToWStr(config.get<std::string>(key));
         }
 
@@ -36,10 +40,12 @@ struct ConfigTypeTraits<T, typename std::enable_if<std::is_same<T, std::wstring>
         // std::cout << "[debug] load wstring(utf-8) key=\"" << key << "\"" << std::endl;
 
         if(config.isMapContainer() && config.containsKey(key)) {
-            if(!config.is_can_get<std::string>(key))
+            if(!config.is_can_get<std::string>(key)) {
+                static_config_error_str = "incorrect type for [" + key + "]\n";
                 return false;
-            T temp_value = utils::StrUtf8ToWStr(config.get<std::string>(key));
+            }
 
+            T temp_value = utils::StrUtf8ToWStr(config.get<std::string>(key));
             if(!ExecuteValidator(lambda, temp_value, key)) {
                 static_config_error_str = "validate for [" + key + "] failed\n";
                 return false;
