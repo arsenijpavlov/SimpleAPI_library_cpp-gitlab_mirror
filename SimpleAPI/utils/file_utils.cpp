@@ -35,6 +35,8 @@ void RecursiveCheckFiles(std::vector<std::string>& list, const std::string& dir_
                 list.push_back(dir_path + "/" + name);
         }
     }
+
+    closedir(dir); // освобождаем файловый дескриптор обратно
 }
 
 std::vector<std::string> utils::GetAllFilesByMask(const std::string &path_to_dir, const std::string &regex,
