@@ -10,14 +10,14 @@ class UDPSocket : public Socket {
     std::map<time_point_default, PacketMessage> m_map_auto_sent_packets; //только UDP, уже отправленные фрагменты
 
     //=====================================
-    //ONLY FOR USE IN SOCKET_THREAD!
+    // ONLY FOR USE IN SOCKET_THREAD!
     /* принятый пакет делится на части, к ним пришиваются необходимые заголовки
      * и полученные фрагменты прокидываются в очередь на отправку через функцию sendAutoMsg */
     void            sendFragments(const IpPort& remote_ip_port, const PacketType type,
                        const Packet& packet, const bool need_ack = true) noexcept;
 
     void            tick()                                                          noexcept;
-        //только UDP
+    // только UDP
     void            checkConnections()                                              noexcept;
     void            sendAutoMsg()                                                   noexcept;
     Config          recvAutoMsg(int timeout)                                        noexcept;
@@ -26,11 +26,11 @@ class UDPSocket : public Socket {
 
 public:
     UDPSocket(const IpPort& local_ip_port,
-              const SocketSettings& settings = SocketSettings())    noexcept;
+              const SocketSettings& settings = SocketSettings())                    noexcept;
     UDPSocket(const uint16_t local_port,
               const std::string& local_ip = "",
-              const SocketSettings& settings = SocketSettings())    noexcept;
-    ~UDPSocket()                                                    noexcept    { close(); }
+              const SocketSettings& settings = SocketSettings())                    noexcept;
+    ~UDPSocket()                                                                    noexcept    { close(); }
     bool            open(const uint16_t local_port,
                          const std::string& local_ip = "")                          noexcept;
 
@@ -41,13 +41,13 @@ public:
     void            stopServer()                                                    noexcept;
     //-----------------------------------------
     bool            sendRawMsg(const std::string& remote_ip, const uint16_t remote_port,
-                    const Packet& packet)                                noexcept;
+                               const Packet& packet)                                noexcept;
     PacketMessage   recvRawMsg(int timeout = -1)                                    noexcept;
     //-----------------------------------------
 
     //=====================================
-    //УПРАВЛЕНИЕ АВТОМАТИЧЕСКИМ СЕРВЕРОМ
-    //только UDP
+    // УПРАВЛЕНИЕ АВТОМАТИЧЕСКИМ СЕРВЕРОМ
+    // только UDP
     void            setDeliveryNeed(bool enabled = true)                            noexcept;
 
     void            sendMsg(const IpPort& remote_ip_port, const Packet& packet);
