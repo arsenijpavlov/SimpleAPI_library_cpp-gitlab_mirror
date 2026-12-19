@@ -458,3 +458,44 @@ TEST(COMMENT, new_styles_disable_default) {
                     "}\n", cd_2);
     EXPECT_TRUE(cfg.error());
 }
+
+// рамка комментария появляется при наличии минимум двух повторений одного символа за пределами границы определения
+TEST(COMMENT, parse_border) {
+    using namespace simpleapi;
+
+    CommentDesign cd(true); // включаем считывание дефолтных по стилю комментариев
+
+    // нет рамки
+    Config cfg = ParseJson("{\n"
+                           "/*s1\n"
+                           "1*/"
+                           "key:value\n"
+                           "}", cd);
+    EXPECT_EQ(cfg.getCommentDesign().opt_multiline_border, 0);
+    EXPECT_EQ(cfg["key"].getPrefixComment(), "s1\n"
+                                             "1");
+
+    // рамка '#'
+    cfg = ParseJson("{\n"
+                    "/*##\n"
+                    "s1\n"
+                    "1\n"
+                    "##*/"
+                    "key:value\n"
+                    "}", cd);
+    EXPECT_EQ(cfg.getCommentDesign().opt_multiline_border, '#');
+    EXPECT_EQ(cfg["key"].getPrefixComment(), "s1\n"
+                                             "1");
+
+    // рамка '#' без нижнего основания (должна быть сформирована как правило при записи)
+    cfg = ParseJson("{\n"
+                    "/*##\n"
+                    "s1\n"
+                    "1\n"
+                    "*/"
+                    "key:value\n"
+                    "}", cd);
+    EXPECT_EQ(cfg.getCommentDesign().opt_multiline_border, '#');
+    EXPECT_EQ(cfg["key"].getPrefixComment(), "s1\n"
+                                             "1");
+}

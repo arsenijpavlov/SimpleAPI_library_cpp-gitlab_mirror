@@ -621,8 +621,6 @@ std::string FromComment(std::string &&comment_string, CommentDesign &design) noe
         design.opt_multiline_border = lines.front()[0];
 
     if(is_border_exists) {
-        lines.erase(lines.cbegin());
-        lines.pop_back();
         for(std::string& s : lines) {
             if(s.front() == design.opt_multiline_border)
                 s.erase(s.begin()); //удалить границу
@@ -632,6 +630,7 @@ std::string FromComment(std::string &&comment_string, CommentDesign &design) noe
 
         for(std::string& s : lines) {
             // если вся строка состоит из одного символа-рамки, то обнулить строку
+            // (динамическое определение рамок)
             if(design.opt_multiline_border == utils::LineOfOneSymbol(s))
                 s.clear();
         }
